@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">踏踏</string>
+    <string name="recording">踏踏正在紀錄這段路</string>
+    <string name="recording_text">定位進行中。住家附近的點只在你分享時才會被隱藏。</string>
+</resources>

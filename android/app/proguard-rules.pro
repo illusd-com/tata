@@ -1,0 +1,7 @@
+-keep class cc.huhm.tata.** { *; }
+-keep class org.maplibre.** { *; }
+-dontwarn org.maplibre.**
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class androidx.credentials.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**

@@ -1,0 +1,442 @@
+[
+  {
+    "id": "yushan",
+    "name": "玉山主峰",
+    "aliases": [
+      "玉山"
+    ],
+    "lat": 23.46999,
+    "lng": 120.95726,
+    "elevationM": 3952,
+    "region": "南投、高雄、嘉義",
+    "kind": "mountain",
+    "summary": "臺灣最高峰，設有一等三角點，百岳之首。",
+    "sourceTitle": "維基百科〈玉山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E7%8E%89%E5%B1%B1"
+  },
+  {
+    "id": "xueshan",
+    "name": "雪山主峰",
+    "aliases": [
+      "雪山"
+    ],
+    "lat": 24.3834,
+    "lng": 121.2318,
+    "elevationM": 3886,
+    "region": "臺中、苗栗",
+    "kind": "mountain",
+    "summary": "臺灣第二高峰，雪山山脈最高峰。",
+    "sourceTitle": "維基百科〈雪山 (台灣)〉",
+    "sourceUrl": "https://zh.wikipedia.org/zh-tw/%E9%9B%AA%E5%B1%B1_(%E5%8F%B0%E7%81%A3)"
+  },
+  {
+    "id": "xiuguluan",
+    "name": "秀姑巒山",
+    "aliases": [
+      "馬霍拉斯山"
+    ],
+    "lat": 23.49678889,
+    "lng": 121.05755,
+    "elevationM": 3829,
+    "region": "花蓮、南投",
+    "kind": "mountain",
+    "summary": "中央山脈最高峰，臺灣第三高山。",
+    "sourceTitle": "維基百科〈秀姑巒山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E7%A7%80%E5%A7%91%E5%B7%9A%E5%B1%B1"
+  },
+  {
+    "id": "yushan-north",
+    "name": "玉山北峰",
+    "aliases": [],
+    "lat": 23.4874,
+    "lng": 120.9597,
+    "elevationM": 3858,
+    "region": "南投",
+    "kind": "mountain",
+    "summary": "玉山山塊北稜上的百岳，山頂設有氣象站。",
+    "sourceTitle": "維基百科〈玉山北峰〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E7%8E%89%E5%B1%B1%E5%8C%97%E5%B3%B0"
+  },
+  {
+    "id": "nanhu",
+    "name": "南湖大山",
+    "aliases": [
+      "南湖"
+    ],
+    "lat": 24.362,
+    "lng": 121.43927778,
+    "elevationM": 3742,
+    "region": "臺中、花蓮",
+    "kind": "mountain",
+    "summary": "中央山脈北段最高峰，臺灣五嶽之一。",
+    "sourceTitle": "維基百科〈南湖大山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%8D%97%E6%B9%96%E5%A4%A7%E5%B1%B1"
+  },
+  {
+    "id": "zhongyangjian",
+    "name": "中央尖山",
+    "aliases": [],
+    "lat": 24.31022222,
+    "lng": 121.41627778,
+    "elevationM": 3705,
+    "region": "臺中、花蓮",
+    "kind": "mountain",
+    "summary": "中央山脈北段名峰，金字塔形岩峰。",
+    "sourceTitle": "維基百科〈中央尖山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%A4%AE%E5%B0%96%E5%B1%B1"
+  },
+  {
+    "id": "guanshan",
+    "name": "關山",
+    "aliases": [
+      "關山嶺山"
+    ],
+    "lat": 23.22777778,
+    "lng": 120.91138889,
+    "elevationM": 3668,
+    "region": "高雄",
+    "kind": "mountain",
+    "summary": "中央山脈南段最高峰。",
+    "sourceTitle": "維基百科〈關山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E9%97%9C%E5%B1%B1"
+  },
+  {
+    "id": "qilai",
+    "name": "奇萊主山",
+    "aliases": [
+      "奇萊主峰",
+      "奇萊山"
+    ],
+    "lat": 24.086,
+    "lng": 121.323,
+    "elevationM": 3560,
+    "region": "花蓮、南投",
+    "kind": "mountain",
+    "summary": "奇萊連峰主峰，百岳排名前段的岩稜山。",
+    "sourceTitle": "維基百科〈奇萊主山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%A5%87%E8%90%8A%E4%B8%BB%E5%B1%B1"
+  },
+  {
+    "id": "dabajian",
+    "name": "大霸尖山",
+    "aliases": [
+      "大霸"
+    ],
+    "lat": 24.4577,
+    "lng": 121.258,
+    "elevationM": 3492,
+    "region": "新竹、苗栗",
+    "kind": "mountain",
+    "summary": "雪山聖稜北端的獨立岩峰，外型如酒桶。",
+    "sourceTitle": "維基百科〈大霸尖山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E9%9C%B8%E5%B0%96%E5%B1%B1"
+  },
+  {
+    "id": "hehuan-north",
+    "name": "合歡北峰",
+    "aliases": [
+      "北合歡山",
+      "北合歡"
+    ],
+    "lat": 24.18138889,
+    "lng": 121.28166667,
+    "elevationM": 3422,
+    "region": "南投、花蓮",
+    "kind": "mountain",
+    "summary": "合歡群峰最高的一座，由松雪樓一帶可走。",
+    "sourceTitle": "維基百科〈北合歡山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%8C%97%E5%90%88%E6%AD%A1%E5%B1%B1"
+  },
+  {
+    "id": "hehuan-east",
+    "name": "合歡東峰",
+    "aliases": [
+      "合歡東"
+    ],
+    "lat": 24.13555556,
+    "lng": 121.28111111,
+    "elevationM": 3421,
+    "region": "南投、花蓮",
+    "kind": "mountain",
+    "summary": "合歡群峰中面向花蓮的主脊山頭。",
+    "sourceTitle": "維基百科〈合歡東峰〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%90%88%E6%AD%A1%E6%9D%B1%E5%B3%B0"
+  },
+  {
+    "id": "hehuan",
+    "name": "合歡主峰",
+    "aliases": [
+      "合歡山"
+    ],
+    "lat": 24.1425,
+    "lng": 121.27111111,
+    "elevationM": 3417,
+    "region": "南投、花蓮",
+    "kind": "mountain",
+    "summary": "合歡山主峰，位於主脊向西分出的支稜上。",
+    "sourceTitle": "維基百科〈合歡山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%90%88%E6%AD%A1%E5%B1%B1"
+  },
+  {
+    "id": "baigu",
+    "name": "白姑大山",
+    "aliases": [
+      "白狗大山"
+    ],
+    "lat": 24.20222222,
+    "lng": 121.10888889,
+    "elevationM": 3341,
+    "region": "臺中、南投",
+    "kind": "mountain",
+    "summary": "雪山山脈南段百岳，介於梨山與仁愛之間。",
+    "sourceTitle": "維基百科〈白姑大山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E7%99%BD%E5%A7%91%E5%A4%A7%E5%B1%B1"
+  },
+  {
+    "id": "nenggao",
+    "name": "能高主山",
+    "aliases": [
+      "能高山",
+      "能高主峰"
+    ],
+    "lat": 23.9923,
+    "lng": 121.26,
+    "elevationM": 3262,
+    "region": "花蓮、南投",
+    "kind": "mountain",
+    "summary": "能高越嶺道旁的中央山脈主脊百岳。",
+    "sourceTitle": "維基百科〈能高山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E8%83%BD%E9%AB%98%E5%B1%B1"
+  },
+  {
+    "id": "xueshan-east",
+    "name": "雪山東峰",
+    "aliases": [],
+    "lat": 24.3887,
+    "lng": 121.272,
+    "elevationM": 3201,
+    "region": "臺中",
+    "kind": "mountain",
+    "summary": "雪山東側副峰，雪東線往主峰會經過。",
+    "sourceTitle": "維基百科〈雪山東峰〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E9%9B%AA%E5%B1%B1%E6%9D%B1%E5%B3%B0"
+  },
+  {
+    "id": "beidawu",
+    "name": "北大武山",
+    "aliases": [
+      "大武山"
+    ],
+    "lat": 22.62705556,
+    "lng": 120.76138889,
+    "elevationM": 3092,
+    "region": "屏東、臺東",
+    "kind": "mountain",
+    "summary": "中央山脈南端最後一座超過三千公尺的百岳，臺灣五嶽之一。",
+    "sourceTitle": "維基百科〈北大武山〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%8C%97%E5%A4%A7%E6%AD%A6%E5%B1%B1"
+  },
+  {
+    "id": "jiali",
+    "name": "加里山",
+    "aliases": [],
+    "lat": 24.5108062,
+    "lng": 121.0124262,
+    "elevationM": 2220,
+    "region": "苗栗",
+    "kind": "mountain",
+    "summary": "苗栗加里山山脈主峰，臺灣小百岳。座標取自 OpenStreetMap，海拔取自維基百科。",
+    "sourceTitle": "維基百科〈加里山〉；OpenStreetMap node 1513705302",
+    "sourceUrl": "https://www.openstreetmap.org/node/1513705302"
+  },
+  {
+    "id": "qixing",
+    "name": "七星山",
+    "aliases": [
+      "七星山主峰"
+    ],
+    "lat": 25.17061111,
+    "lng": 121.55344444,
+    "elevationM": 1120,
+    "region": "臺北",
+    "kind": "mountain",
+    "summary": "臺北市最高峰，大屯火山彙的複式火山。",
+    "sourceTitle": "維基百科〈七星山 (臺北市)〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%83%E6%98%9F%E5%B1%B1_(%E8%87%BA%E5%8C%97%E5%B8%82)"
+  },
+  {
+    "id": "datun",
+    "name": "大屯山",
+    "aliases": [],
+    "lat": 25.1787406,
+    "lng": 121.5221914,
+    "elevationM": 1092,
+    "region": "臺北",
+    "kind": "mountain",
+    "summary": "陽明山國家公園內的錐狀火山。座標取自 OpenStreetMap，海拔取自維基百科。",
+    "sourceTitle": "維基百科〈大屯山〉；OpenStreetMap node 1519026317",
+    "sourceUrl": "https://www.openstreetmap.org/node/1519026317"
+  },
+  {
+    "id": "guanyin-ntpc",
+    "name": "觀音山",
+    "aliases": [
+      "觀音山（新北）",
+      "硬漢嶺"
+    ],
+    "lat": 25.135939,
+    "lng": 121.4266759,
+    "elevationM": 616,
+    "region": "新北",
+    "kind": "mountain",
+    "summary": "新北五股、八里之間的山，山頂一帶俗稱硬漢嶺。座標取自 OpenStreetMap，海拔取自維基百科。",
+    "sourceTitle": "維基百科〈觀音山 (新北市)〉；OpenStreetMap node 2268440742",
+    "sourceUrl": "https://www.openstreetmap.org/node/2268440742"
+  },
+  {
+    "id": "jiaming",
+    "name": "嘉明湖",
+    "aliases": [
+      "天使的眼淚"
+    ],
+    "lat": 23.29333333,
+    "lng": 121.03416667,
+    "elevationM": 3310,
+    "region": "臺東",
+    "kind": "scenic",
+    "summary": "臺灣海拔第二高的高山湖泊，湖面約 3,310 公尺。",
+    "sourceTitle": "維基百科〈嘉明湖〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%98%89%E6%98%8E%E6%B9%96"
+  },
+  {
+    "id": "wuling",
+    "name": "武嶺",
+    "aliases": [],
+    "lat": 24.13688889,
+    "lng": 121.27711111,
+    "elevationM": 3275,
+    "region": "南投、花蓮",
+    "kind": "scenic",
+    "summary": "臺 14 甲線最高點，合歡東峰與合歡主峰之間的鞍部。",
+    "sourceTitle": "維基百科〈武嶺〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%AD%A6%E5%B6%BA"
+  },
+  {
+    "id": "tataka",
+    "name": "塔塔加",
+    "aliases": [
+      "塔塔加鞍部"
+    ],
+    "lat": 23.47570833,
+    "lng": 120.89998611,
+    "elevationM": 2610,
+    "region": "南投、嘉義",
+    "kind": "scenic",
+    "summary": "玉山群峰登山口所在的鞍部，新中橫公路經過。",
+    "sourceTitle": "維基百科〈塔塔加〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%A1%94%E5%A1%94%E5%8A%A0"
+  },
+  {
+    "id": "qingshui",
+    "name": "清水斷崖",
+    "aliases": [],
+    "lat": 24.21666667,
+    "lng": 121.68333333,
+    "elevationM": null,
+    "region": "花蓮",
+    "kind": "scenic",
+    "summary": "蘇花公路匯德亭一帶可望見的清水山大斷崖。",
+    "sourceTitle": "維基百科〈清水斷崖〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%B8%85%E6%B0%B4%E6%96%B7%E5%B4%96"
+  },
+  {
+    "id": "yehliu",
+    "name": "野柳",
+    "aliases": [
+      "野柳地質公園"
+    ],
+    "lat": 25.20556,
+    "lng": 121.69044,
+    "elevationM": null,
+    "region": "新北",
+    "kind": "scenic",
+    "summary": "北海岸岬角上的蕈狀岩與燭臺石地質公園。",
+    "sourceTitle": "維基百科〈野柳風景特定區〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E9%87%8E%E6%9F%B3%E9%A2%A8%E6%99%AF%E7%89%B9%E5%AE%9A%E5%8D%80"
+  },
+  {
+    "id": "jiufen",
+    "name": "九份",
+    "aliases": [
+      "九份老街"
+    ],
+    "lat": 25.107,
+    "lng": 121.843,
+    "elevationM": null,
+    "region": "新北",
+    "kind": "scenic",
+    "summary": "瑞芳山坡上的階梯聚落與老街。",
+    "sourceTitle": "維基百科〈九份〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B9%9D%E4%BB%BD"
+  },
+  {
+    "id": "eluanbi",
+    "name": "鵝鑾鼻",
+    "aliases": [
+      "鵝鑾鼻燈塔"
+    ],
+    "lat": 21.90333333,
+    "lng": 120.85277778,
+    "elevationM": null,
+    "region": "屏東",
+    "kind": "scenic",
+    "summary": "臺灣本島最南端的岬角，燈塔在中央山脈尾端。",
+    "sourceTitle": "維基百科〈鵝鑾鼻〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E9%B5%9D%E9%91%BE%E9%BC%BB"
+  },
+  {
+    "id": "lalu",
+    "name": "拉魯島",
+    "aliases": [
+      "日月潭拉魯島"
+    ],
+    "lat": 23.85555556,
+    "lng": 120.91111111,
+    "elevationM": 750,
+    "region": "南投",
+    "kind": "scenic",
+    "summary": "日月潭中央的小岛，邵族傳統聖地。座標是島本身，不是整個潭面。",
+    "sourceTitle": "維基百科〈拉魯島〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%8B%89%E9%AD%AF%E5%B3%B6"
+  },
+  {
+    "id": "alishan",
+    "name": "阿里山",
+    "aliases": [
+      "阿里山國家風景區"
+    ],
+    "lat": 23.51666667,
+    "lng": 120.8,
+    "elevationM": null,
+    "region": "嘉義",
+    "kind": "scenic",
+    "summary": "阿里山國家風景區的代表位置，以日出、雲海與森林鐵路聞名。此座標是風景區頁面標示的點，範圍很大，實地驗證只認這個點附近。",
+    "sourceTitle": "維基百科〈阿里山國家風景區〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E9%98%BF%E9%87%8C%E5%B1%B1%E5%9C%8B%E5%AE%B6%E9%A2%A8%E6%99%AF%E5%8D%80"
+  },
+  {
+    "id": "yangming",
+    "name": "陽明山",
+    "aliases": [
+      "陽明山國家公園"
+    ],
+    "lat": 25.1775,
+    "lng": 121.5475,
+    "elevationM": null,
+    "region": "臺北",
+    "kind": "scenic",
+    "summary": "陽明山國家公園的代表座標。園區很大，實地驗證只認這個點附近；登七星山或大屯山會各自對上那兩座山。",
+    "sourceTitle": "維基百科〈陽明山國家公園〉",
+    "sourceUrl": "https://zh.wikipedia.org/wiki/%E9%99%BD%E6%98%8E%E5%B1%B1%E5%9C%8B%E5%AE%B6%E5%85%AC%E5%9C%92"
+  }
+]
