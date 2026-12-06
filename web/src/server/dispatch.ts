@@ -24,7 +24,7 @@ import {
   upsertGoogleUser,
   verifyGoogleIdToken,
 } from "./auth";
-import { exec, isAdmin, q, requireUser, sha256, tokenFrom, userFromRequest, type Row } from "./db";
+import { ensureReady, exec, isAdmin, q, requireUser, sha256, tokenFrom, userFromRequest, type Row } from "./db";
 import { HttpError, i, json, n, nid, nowIso, readJson, route, s } from "./http";
 
 const ACCENTS = new Set<Accent>(["mist", "sand", "earth", "paper"]);
@@ -33,7 +33,8 @@ export async function dispatch(req: Request, path: string[]): Promise<Response> 
   const method = req.method.toUpperCase();
   const url = new URL(req.url);
   if (route(method, path, "GET", "health")) {
-    return json({ ok: true, service: "tata" });
+    await ensureReady();
+    return json({ ok: true, service: "tata", schema: "ready" });
   }
 
   if (route(method, path, "GET", "auth/google")) return startGoogle(req);
