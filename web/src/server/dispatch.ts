@@ -41,11 +41,21 @@ export async function dispatch(req: Request, path: string[]): Promise<Response> 
   if (route(method, path, "POST", "auth/google")) return androidGoogle(req);
   if (route(method, path, "POST", "auth/logout")) return logout(req);
 
+  await requireUser(req);
+
   if (route(method, path, "GET", "me")) return json({ ok: true, ...(await mePayload(await requireUser(req))) });
   if (route(method, path, "PATCH", "me")) return patchMe(req);
   if (route(method, path, "DELETE", "me")) return deleteMe(req);
 
+  if (route(method, path, "GET", "places/nearby")) return nearbyPlaces(url);
   if (route(method, path, "GET", "places")) return listPlaces(url);
+  if (route(method, path, "GET", "weather")) return weather(url);
+  if (route(method, path, "GET", "leaderboards")) return leaderboards(req, url);
+  if (route(method, path, "GET", "suggestions")) return suggestions(req);
+  if (route(method, path, "GET", "bookmarks")) return listBookmarks(req);
+  if (route(method, path, "POST", "bookmarks")) return addBookmark(req);
+  if (route(method, path, "DELETE", "bookmarks")) return removeBookmark(req);
+  if (route(method, path, "GET", "stats")) return myStats(req);
   const place = route(method, path, "GET", "places/:id");
   if (place) return getPlace(place.id);
 
@@ -55,6 +65,8 @@ export async function dispatch(req: Request, path: string[]): Promise<Response> 
   if (hike) return getHike(req, hike.id);
   const hikePatch = route(method, path, "PATCH", "hikes/:id");
   if (hikePatch) return patchHike(req, hikePatch.id);
+  const hikeCard = route(method, path, "GET", "hikes/:id/card");
+  if (hikeCard) return hikeCardSvg(req, hikeCard.id);
   const hikeShare = route(method, path, "POST", "hikes/:id/share");
   if (hikeShare) return shareHike(req, hikeShare.id);
   const shared = route(method, path, "GET", "share/:token");
@@ -162,7 +174,17 @@ function placeFromRow(row: Row): Place {
     summary: s(row.summary),
     sourceTitle: s(row.source_title),
     sourceUrl: s(row.source_url),
+    difficulty: difficultyOf(n(row.elevation_m), s(row.kind)),
   };
+}
+
+function difficultyOf(elevation: number | null, kind: string): string {
+  if (kind === "scenic" && (elevation == null || elevation < 1600)) return "散步";
+  if (elevation == null) return "一般";
+  if (elevation < 1000) return "入門";
+  if (elevation < 2500) return "一般";
+  if (elevation < 3300) return "進階";
+  return "挑戰";
 }
 
 function hikeStatus(value: string): "recording" | "paused" | "completed" {
@@ -1034,9 +1056,10 @@ async function loadPosts(ids: string[], viewer: string | null, depth = 0): Promi
 
 async function feed(req: Request, url: URL) {
   const user = await requireUser(req);
-  const tab = url.searchParams.get("tab") === "following" ? "following" : "foryou";
+  const tab = url.searchParams.get("tab") === "following" ? "following" : "all";
+  const limit = Math.min(30, Math.max(5, Number(url.searchParams.get("limit")) || 15));
   const args: InValue[] = [];
-  let sql = `select p.id, p.created_at, p.verified from posts p where p.deleted_at is null and p.parent_id is null`;
+  let sql = `select p.id, p.created_at from posts p where p.deleted_at is null and p.parent_id is null`;
   if (tab === "following") {
     sql += ` and (p.user_id = ? or p.user_id in (select followee_id from follows where follower_id = ?))`;
     args.push(s(user.id), s(user.id));
@@ -1044,17 +1067,27 @@ async function feed(req: Request, url: URL) {
   const blocked = blockSql(s(user.id));
   sql += blocked.sql;
   args.push(...blocked.args);
-  sql += ` order by p.created_at desc limit 80`;
-  const ids = await q(sql, args);
-  let posts = await loadPosts(ids.map((row) => s(row.id)), s(user.id));
-  if (tab === "foryou") {
-    posts = posts
-      .map((post) => ({ post, score: (post.verified ? 4 : 0) + Math.min(post.likeCount, 4) * 0.5 - (Date.now() - Date.parse(post.createdAt)) / 36e5 * 0.15 }))
-      .sort((a, b) => b.score - a.score)
-      .map((item) => item.post);
+  const cursor = url.searchParams.get("cursor") || "";
+  const sep = cursor.lastIndexOf("|");
+  if (sep > 0) {
+    sql += ` and (p.created_at < ? or (p.created_at = ? and p.id < ?))`;
+    args.push(cursor.slice(0, sep), cursor.slice(0, sep), cursor.slice(sep + 1));
   }
+  sql += ` order by p.created_at desc, p.id desc limit ?`;
+  args.push(limit + 1);
+  const ids = await q(sql, args);
+  const page = ids.slice(0, limit);
+  const posts = await loadPosts(page.map((row) => s(row.id)), s(user.id));
+  const last = page.at(-1);
+  const nextCursor = ids.length > limit && last ? `${s(last.created_at)}|${s(last.id)}` : null;
   const ann = await announcementList(s(user.id));
-  return json({ ok: true, tab, announcements: ann.filter((item) => item.pinned).slice(0, 3), posts });
+  return json({
+    ok: true,
+    tab,
+    announcements: cursor ? [] : ann.filter((item) => item.pinned).slice(0, 3),
+    posts,
+    nextCursor,
+  });
 }
 
 async function getPost(req: Request, id: string) {
@@ -1461,4 +1494,224 @@ async function adminReports(req: Request) {
       createdAt: s(row.created_at),
     })),
   });
+}
+
+async function nearbyPlaces(url: URL) {
+  const lat = Number(url.searchParams.get("lat"));
+  const lng = Number(url.searchParams.get("lng"));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new HttpError(400, "需要你現在的位置。");
+  const places = (await q(`select * from places`)).map(placeFromRow);
+  const ranked = places
+    .map((place) => ({ ...place, distanceM: haversine(place, { lat, lng }) }))
+    .sort((a, b) => (a.distanceM ?? 0) - (b.distanceM ?? 0));
+  return json({ ok: true, places: ranked });
+}
+
+async function weather(url: URL) {
+  const lat = Number(url.searchParams.get("lat"));
+  const lng = Number(url.searchParams.get("lng"));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new HttpError(400, "缺少座標。");
+  const endpoint = new URL("https://api.open-meteo.com/v1/forecast");
+  endpoint.searchParams.set("latitude", String(lat));
+  endpoint.searchParams.set("longitude", String(lng));
+  endpoint.searchParams.set("current", "temperature_2m,weather_code,wind_speed_10m");
+  endpoint.searchParams.set("timezone", "Asia/Taipei");
+  const res = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new HttpError(502, "目前讀不到天氣。");
+  const data = (await res.json()) as { current?: { temperature_2m?: number; weather_code?: number; wind_speed_10m?: number } };
+  const code = data.current?.weather_code ?? -1;
+  return json({
+    ok: true,
+    weather: {
+      temperatureC: data.current?.temperature_2m ?? null,
+      windKmh: data.current?.wind_speed_10m ?? null,
+      summary: weatherText(code),
+      credit: "天氣資料：Open-Meteo（CC BY 4.0）",
+    },
+  });
+}
+
+function weatherText(code: number): string {
+  if (code === 0) return "晴";
+  if (code <= 3) return "多雲";
+  if (code <= 48) return "霧";
+  if (code <= 67) return "雨";
+  if (code <= 77) return "雪";
+  if (code <= 82) return "陣雨";
+  if (code < 0) return "沒有資料";
+  return "雷雨";
+}
+
+async function leaderboards(req: Request, url: URL) {
+  const viewer = await requireUser(req);
+  const period = url.searchParams.get("period") === "week" || url.searchParams.get("period") === "month" ? url.searchParams.get("period")! : "all";
+  const metricName = url.searchParams.get("metric") || "distance";
+  const metric = (["distance", "elevation", "steps", "hikes"] as const).includes(metricName as "distance")
+    ? (metricName as "distance" | "elevation" | "steps" | "hikes")
+    : "distance";
+  const scope = url.searchParams.get("scope") === "friends" ? "friends" : "global";
+  const since = period === "week" ? Date.now() - 7 * 864e5 : period === "month" ? Date.now() - 30 * 864e5 : 0;
+  const rows = await q(
+    `select h.user_id, h.distance_m, h.elevation_gain_m, h.steps, h.steps_estimated, h.started_at, h.ended_at, h.pause_ms, h.paused_at, h.status,
+            u.name, u.avatar_url, u.bio
+     from hikes h join users u on u.id = h.user_id
+     where h.status = 'completed' and h.clean = 1`,
+  );
+  const friendIds = new Set<string>([s(viewer.id)]);
+  if (scope === "friends") {
+    const mutual = await q(
+      `select a.followee_id as id from follows a
+       join follows b on b.follower_id = a.followee_id and b.followee_id = a.follower_id
+       where a.follower_id = ?`,
+      [s(viewer.id)],
+    );
+    mutual.forEach((row) => friendIds.add(s(row.id)));
+  }
+  const totals = new Map<string, { user: PublicUser; distance: number; elevation: number; steps: number; hikes: number }>();
+  for (const row of rows) {
+    const id = s(row.user_id);
+    if (scope === "friends" && !friendIds.has(id)) continue;
+    if (since && Date.parse(s(row.started_at)) < since) continue;
+    const scored = scoreHike(row);
+    if (!scored) continue;
+    const current = totals.get(id) ?? {
+      user: { id, name: s(row.name), avatarUrl: row.avatar_url ? s(row.avatar_url) : null, bio: s(row.bio) },
+      distance: 0,
+      elevation: 0,
+      steps: 0,
+      hikes: 0,
+    };
+    current.distance += scored.distance;
+    current.elevation += scored.elevation;
+    current.steps += scored.steps;
+    current.hikes += 1;
+    totals.set(id, current);
+  }
+  const ranked = [...totals.values()].sort((a, b) => b[metric] - a[metric]);
+  const board = ranked.slice(0, 30).map((row, index) => ({ rank: index + 1, ...row, mine: row.user.id === s(viewer.id) }));
+  const mineIndex = ranked.findIndex((row) => row.user.id === s(viewer.id));
+  const mine = mineIndex >= 0 ? { rank: mineIndex + 1, ...ranked[mineIndex], mine: true } : null;
+  return json({ ok: true, period, metric, scope, rows: board, mine });
+}
+
+function scoreHike(row: Row): { distance: number; elevation: number; steps: number } | null {
+  const distance = n(row.distance_m) ?? 0;
+  const elevation = n(row.elevation_gain_m) ?? 0;
+  const duration = durationMs(row);
+  if (distance < 200 || distance > 80_000 || elevation < 0 || elevation > 6000) return null;
+  if (duration > 0 && distance / (duration / 1000) > 4) return null;
+  let steps = 0;
+  if (i(row.steps_estimated) === 0 && row.steps != null) {
+    const value = i(row.steps);
+    if (value > 0 && value < 150_000 && value < distance / 0.35) steps = value;
+  }
+  return { distance, elevation, steps };
+}
+
+async function suggestions(req: Request) {
+  const viewer = await requireUser(req);
+  const people = await q(
+    `select u.* from users u
+     where u.id != ?
+       and u.id not in (select followee_id from follows where follower_id = ?)
+       and u.id not in (select blocked_id from blocks where blocker_id = ?)
+     order by u.created_at desc limit 8`,
+    [s(viewer.id), s(viewer.id), s(viewer.id)],
+  );
+  return json({ ok: true, users: people.map(publicUser) });
+}
+
+async function listBookmarks(req: Request) {
+  const user = await requireUser(req);
+  const rows = await q(`select * from bookmarks where user_id = ? order by created_at desc limit 80`, [s(user.id)]);
+  return json({
+    ok: true,
+    bookmarks: rows.map((row) => ({
+      targetType: s(row.target_type),
+      targetId: s(row.target_id),
+      createdAt: s(row.created_at),
+    })),
+  });
+}
+
+async function addBookmark(req: Request) {
+  const user = await requireUser(req);
+  const body = await readJson(req);
+  const targetType = s(body.targetType);
+  const targetId = s(body.targetId);
+  if (!["post", "hike", "place"].includes(targetType) || !targetId) throw new HttpError(400, "無法收藏這個。");
+  await exec(
+    `insert into bookmarks (user_id, target_type, target_id, created_at) values (?, ?, ?, ?) on conflict do nothing`,
+    [s(user.id), targetType, targetId, nowIso()],
+  );
+  return json({ ok: true });
+}
+
+async function removeBookmark(req: Request) {
+  const user = await requireUser(req);
+  const body = await readJson(req);
+  await exec(`delete from bookmarks where user_id = ? and target_type = ? and target_id = ?`, [
+    s(user.id),
+    s(body.targetType),
+    s(body.targetId),
+  ]);
+  return json({ ok: true });
+}
+
+async function myStats(req: Request) {
+  const user = await requireUser(req);
+  const rows = await q(
+    `select started_at, distance_m, elevation_gain_m, steps, steps_estimated, ended_at, pause_ms, paused_at, status
+     from hikes where user_id = ? and status = 'completed' and clean = 1 order by started_at`,
+    [s(user.id)],
+  );
+  const weeks = new Map<string, { label: string; distance: number; elevation: number; steps: number; hikes: number }>();
+  const days = new Map<string, number>();
+  for (const row of rows) {
+    const scored = scoreHike(row);
+    if (!scored) continue;
+    const date = new Date(s(row.started_at));
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(date);
+    days.set(day, (days.get(day) ?? 0) + 1);
+    const week = weekLabel(date);
+    const bucket = weeks.get(week) ?? { label: week, distance: 0, elevation: 0, steps: 0, hikes: 0 };
+    bucket.distance += scored.distance;
+    bucket.elevation += scored.elevation;
+    bucket.steps += scored.steps;
+    bucket.hikes += 1;
+    weeks.set(week, bucket);
+  }
+  return json({
+    ok: true,
+    weeks: [...weeks.values()].slice(-8),
+    days: [...days.entries()].map(([date, count]) => ({ date, count })),
+  });
+}
+
+function weekLabel(date: Date): string {
+  const taipei = new Date(date.getTime() + 8 * 3600 * 1000);
+  const start = new Date(Date.UTC(taipei.getUTCFullYear(), taipei.getUTCMonth(), taipei.getUTCDate()));
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  return start.toISOString().slice(0, 10);
+}
+
+async function hikeCardSvg(req: Request, id: string) {
+  const user = await requireUser(req);
+  const rows = await q(`select * from hikes where id = ? and user_id = ?`, [id, s(user.id)]);
+  if (!rows[0]) throw new HttpError(404, "找不到這筆紀錄。");
+  const hike = rows[0];
+  const title = s(hike.title).replace(/[<>&]/g, "");
+  const km = ((n(hike.distance_m) ?? 0) / 1000).toFixed(2);
+  const ele = Math.round(n(hike.elevation_gain_m) ?? 0);
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#1C1916"/>
+  <rect x="70" y="180" width="940" height="980" rx="48" fill="#6E6258" fill-opacity="0.45" stroke="#FAF6EB" stroke-opacity="0.35"/>
+  <text x="110" y="280" fill="#A5BDC9" font-size="36" font-family="serif">踏踏</text>
+  <text x="110" y="420" fill="#FAF6EB" font-size="72" font-family="serif">${title}</text>
+  <text x="110" y="620" fill="#E6D5BB" font-size="84" font-family="serif">${km} 公里</text>
+  <text x="110" y="740" fill="#FAF6EB" font-size="42" font-family="sans-serif">爬升 ${ele} 公尺</text>
+  <text x="110" y="1080" fill="#FAF6EB" fill-opacity="0.7" font-size="32" font-family="sans-serif">最真實的爬山紀錄</text>
+</svg>`;
+  return new Response(svg, { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" } });
 }

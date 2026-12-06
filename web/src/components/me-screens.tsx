@@ -74,10 +74,13 @@ export function SettingsScreen() {
         <p className="tiny">用瀏覽器的「加入主畫面」可以安裝踏踏。安裝後，沒網路也能打開你存過的紀錄。</p>
       )}
       <div className="row">
-        <Link href="/privacy">隱私</Link>
-        <Link href="/terms">使用條款</Link>
+        <Link href="/help">說明</Link>
+        <Link href="/sos">安全</Link>
+        <Link href="/leaderboards">排行榜</Link>
         <Link href="/achievements">成就</Link>
         <Link href="/announcements">公告</Link>
+        <Link href="/privacy">隱私</Link>
+        <Link href="/terms">條款</Link>
       </div>
       <button className="btn" onClick={async () => { await api("/api/auth/logout", { method: "POST", body: "{}" }); await refresh(); router.push("/"); }}>登出</button>
       <div className="glass pad stack">
@@ -181,16 +184,19 @@ export function AnnouncementsScreen() {
 }
 
 export function LoginScreen() {
-  const { me } = useMe();
-  const router = useRouter();
-  useEffect(() => {
-    if (me) router.replace("/feed");
-  }, [me, router]);
   return (
-    <div className="stack">
-      <h2>用 Google 登入</h2>
-      <p className="muted">第一次登入就會建立帳號。踏踏沒有另外的註冊表單。</p>
-      <a className="btn sand" href="/api/auth/google">繼續使用 Google</a>
+    <div className="hero">
+      <p className="kicker">SPLINKLEZ</p>
+      <h1>踏踏</h1>
+      <p style={{ fontSize: 20, maxWidth: 480 }}>
+        最真實的爬山紀錄。軌跡只留給你，說你去過，就要有走過的證據。登入之後才能看動態、山岳和自己的路線。
+      </p>
+      <a className="btn sand" href="/api/auth/google">使用 Google 登入</a>
+      <p className="tiny">第一次登入就會建立帳號。沒有另外的註冊表單。</p>
+      <div className="row">
+        <Link href="/privacy">隱私</Link>
+        <Link href="/terms">使用條款</Link>
+      </div>
     </div>
   );
 }
@@ -207,8 +213,7 @@ export function Landing() {
       <h1>踏踏</h1>
       <p style={{ fontSize: 20, maxWidth: 460 }}>最真實的爬山紀錄。軌跡留在你自己這裡，說你去過，就要有走過的證據。</p>
       <div className="row">
-        <Link className="btn sand" href="/login">開始</Link>
-        <Link className="btn" href="/mountains">先看看山</Link>
+        <Link className="btn sand" href="/login">使用 Google 登入</Link>
       </div>
     </div>
   );

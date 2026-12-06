@@ -29,12 +29,14 @@ export function Pwa() {
 export function Frame({ children, nav = true }: { children: React.ReactNode; nav?: boolean }) {
   const path = usePathname();
   const { bootError, me } = useMe();
+  const quiet = path === "/login" || path === "/privacy" || path === "/terms";
   return (
     <>
       <main className="screen">
         {bootError ? <p className="banner error">{bootError}</p> : null}
+        {quiet ? null : (
         <div className="spread" style={{ marginBottom: 16 }}>
-          <Link href={me ? "/feed" : "/"} className="kicker" style={{ textDecoration: "none" }}>
+          <Link href="/feed" className="kicker" style={{ textDecoration: "none" }}>
             踏踏
           </Link>
           <span className="row">
@@ -46,9 +48,10 @@ export function Frame({ children, nav = true }: { children: React.ReactNode; nav
             </Link>
           </span>
         </div>
+        )}
         {children}
       </main>
-      {nav ? (
+      {nav && !quiet ? (
         <nav className="nav">
           {items.map((item) => (
             <Link key={item.href} href={item.href} className={path === item.href || path.startsWith(item.href + "/") ? "active" : ""}>

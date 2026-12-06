@@ -2,26 +2,71 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, formatWhen, preparePhoto } from "@/lib/client";
 import type { Announcement, Notice, Place, PostCard, PublicUser, VerifyResult } from "@/lib/types";
 import { PostView } from "./post-card";
 import { useMe } from "./state";
 
 export function FeedScreen() {
-  const [tab, setTab] = useState<"foryou" | "following">("foryou");
+  const [tab, setTab] = useState<"all" | "following">("all");
   const [posts, setPosts] = useState<PostCard[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [fresh, setFresh] = useState(false);
+  const seen = useRef<string | null>(null);
+
+  async function load(reset: boolean) {
+    const query = new URLSearchParams({ tab });
+    if (!reset && cursor) query.set("cursor", cursor);
+    const res = await api<{ posts: PostCard[]; announcements: Announcement[]; nextCursor: string | null }>(`/api/feed?${query}`);
+    setPosts((list) => (reset ? res.posts : [...list, ...res.posts]));
+    if (reset) setAnnouncements(res.announcements);
+    setCursor(res.nextCursor);
+    if (reset && res.posts[0]) seen.current = res.posts[0].id;
+    setError("");
+  }
+
   useEffect(() => {
-    api<{ posts: PostCard[]; announcements: Announcement[] }>(`/api/feed?tab=${tab}`)
-      .then((res) => {
-        setPosts(res.posts);
-        setAnnouncements(res.announcements);
-        setError("");
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "讀不到動態"));
+    setLoading(true);
+    setCursor(null);
+    load(true)
+      .catch((err) => setError(err instanceof Error ? err.message : "讀不到動態"))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      api<{ posts: PostCard[] }>(`/api/feed?tab=${tab}&limit=1`)
+        .then((res) => {
+          const latest = res.posts[0]?.id;
+          if (latest && seen.current && latest !== seen.current) setFresh(true);
+        })
+        .catch(() => undefined);
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [tab]);
+
+  useEffect(() => {
+    let startY = 0;
+    const start = (event: TouchEvent) => {
+      if (window.scrollY <= 0) startY = event.touches[0].clientY;
+    };
+    const end = (event: TouchEvent) => {
+      if (startY && event.changedTouches[0].clientY - startY > 70 && window.scrollY <= 0) void load(true);
+      startY = 0;
+    };
+    window.addEventListener("touchstart", start, { passive: true });
+    window.addEventListener("touchend", end);
+    return () => {
+      window.removeEventListener("touchstart", start);
+      window.removeEventListener("touchend", end);
+    };
+  });
+
   return (
     <div className="stack">
       <div className="spread">
@@ -29,10 +74,14 @@ export function FeedScreen() {
         <Link className="btn sand" href="/compose">發布</Link>
       </div>
       <div className="row">
-        <button className={tab === "foryou" ? "chip on" : "chip"} onClick={() => setTab("foryou")}>為你</button>
-        <button className={tab === "following" ? "chip on" : "chip"} onClick={() => setTab("following")}>追蹤</button>
+        <button className={tab === "all" ? "chip on" : "chip"} onClick={() => setTab("all")}>全部</button>
+        <button className={tab === "following" ? "chip on" : "chip"} onClick={() => setTab("following")}>追蹤中</button>
+        <Link className="chip" href="/leaderboards">排行榜</Link>
         <Link className="chip" href="/announcements">公告</Link>
       </div>
+      {fresh ? (
+        <button className="pill" onClick={() => { setFresh(false); void load(true); }}>新貼文</button>
+      ) : null}
       {announcements.map((item) => (
         <Link key={item.id} href="/announcements" className="glass pad" style={{ textDecoration: "none" }}>
           <p className="kicker">公告</p>
@@ -40,11 +89,17 @@ export function FeedScreen() {
           <p className="muted" style={{ marginBottom: 0 }}>{item.body.slice(0, 80)}</p>
         </Link>
       ))}
+      {loading ? <div className="skeleton" /> : null}
       {error ? <p className="error">{error}</p> : null}
       {posts.map((post) => (
         <PostView key={post.id} post={post} onChange={(next) => setPosts((list) => list.map((item) => (item.id === next.id ? next : item)))} />
       ))}
-      {!posts.length && !error ? <p className="muted">這裡還很安靜。</p> : null}
+      {!loading && !posts.length && !error ? (
+        <p className="muted">{tab === "following" ? "追蹤山友之後，他們的貼文會出現在這裡。" : "還沒有貼文。走一段路，再回來留下紀錄。"}</p>
+      ) : null}
+      {cursor ? (
+        <button className="btn" onClick={() => void load(false)}>再看更早的</button>
+      ) : null}
     </div>
   );
 }

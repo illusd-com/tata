@@ -53,6 +53,8 @@ export function RecordScreen() {
       return;
     }
     startWatch();
+    let lock: WakeLockSentinel | null = null;
+    navigator.wakeLock?.request("screen").then((sentinel) => { lock = sentinel; }).catch(() => undefined);
     const sensor = startSteps((count, estimated, source) => {
       setRec((prev) => (prev ? { ...prev, steps: count, stepsEstimated: estimated, stepSource: source } : prev));
     });
@@ -60,6 +62,7 @@ export function RecordScreen() {
     return () => {
       stopWatch();
       sensor();
+      lock?.release().catch(() => undefined);
       window.clearInterval(sync);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -77,6 +80,7 @@ export function RecordScreen() {
     stopWatch();
     watch.current = navigator.geolocation.watchPosition(
       (pos) => {
+        if (pos.coords.accuracy > 40) return;
         const point: LocalPoint = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,

@@ -176,3 +176,11 @@ CREATE TABLE IF NOT EXISTS announcement_reads (
   read_at TEXT NOT NULL,
   PRIMARY KEY (user_id, announcement_id)
 );
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+  user_id TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, target_type, target_id)
+);

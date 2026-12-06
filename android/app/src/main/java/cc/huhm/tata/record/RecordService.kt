@@ -20,11 +20,22 @@ import cc.huhm.tata.MainActivity
 import cc.huhm.tata.R
 import cc.huhm.tata.TataApp
 import cc.huhm.tata.tata
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 
 class RecordService : Service(), LocationListener, SensorEventListener {
     private var baseline: Float? = null
     private lateinit var locationManager: LocationManager
     private lateinit var sensorManager: SensorManager
+    private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
+    private val fusedCallback = object : LocationCallback() {
+        override fun onLocationResult(result: LocationResult) {
+            result.locations.forEach { accept(it) }
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -49,15 +60,16 @@ class RecordService : Service(), LocationListener, SensorEventListener {
         locationManager = getSystemService(LocationManager::class.java)
         sensorManager = getSystemService(SensorManager::class.java)
         val hub = tata().hub
-        val gps = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-        if (!gps && !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            hub.error.value = "請開啟定位後再紀錄。"
-        }
-        if (gps) {
-            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 4000L, 5f, this, Looper.getMainLooper())
-        }
-        if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 8000L, 15f, this, Looper.getMainLooper())
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 4000L)
+            .setMinUpdateIntervalMillis(3000L)
+            .setMinUpdateDistanceMeters(5f)
+            .build()
+        try {
+            fused.requestLocationUpdates(request, fusedCallback, Looper.getMainLooper())
+        } catch (_: Exception) {
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 4000L, 5f, this, Looper.getMainLooper())
+            } else hub.error.value = "請開啟定位後再紀錄。"
         }
         val counter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         if (counter != null) {
@@ -68,6 +80,7 @@ class RecordService : Service(), LocationListener, SensorEventListener {
     }
 
     private fun stopSensors() {
+        fused.removeLocationUpdates(fusedCallback)
         if (::locationManager.isInitialized) locationManager.removeUpdates(this)
         if (::sensorManager.isInitialized) sensorManager.unregisterListener(this)
     }
@@ -77,7 +90,10 @@ class RecordService : Service(), LocationListener, SensorEventListener {
         super.onDestroy()
     }
 
-    override fun onLocationChanged(location: Location) {
+    override fun onLocationChanged(location: Location) = accept(location)
+
+    private fun accept(location: Location) {
+        if (location.hasAccuracy() && location.accuracy > 40f) return
         val mock = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) location.isMock else @Suppress("DEPRECATION") location.isFromMockProvider
         tata().hub.addPoint(
             location.latitude,

@@ -9,14 +9,27 @@ import { BlurImg } from "./state";
 export function PostView({ post, onChange }: { post: PostCard; onChange?: (post: PostCard) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const shown = post.repostOf ?? post;
+  const [local, setLocal] = useState(post);
+  const shown = local.repostOf ?? local;
   async function act(path: string, method = "POST") {
+    const previous = local;
+    if (path.endsWith("/like")) {
+      const next = { ...shown, liked: method === "POST", likeCount: shown.likeCount + (method === "POST" ? 1 : -1) };
+      const optimistic = local.repostOf ? { ...local, repostOf: next } : next;
+      setLocal(optimistic);
+      onChange?.(optimistic as PostCard);
+    }
     setBusy(true);
     setError("");
     try {
       const res = await api<{ post?: PostCard }>(path, { method });
-      if (res.post && onChange) onChange(res.post);
+      if (res.post) {
+        setLocal(res.post);
+        onChange?.(res.post);
+      }
     } catch (err) {
+      setLocal(previous);
+      onChange?.(previous);
       setError(err instanceof Error ? err.message : "沒有完成");
     } finally {
       setBusy(false);

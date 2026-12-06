@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -93,8 +95,10 @@ fun accentColor(name: String): Color = when (name) {
     else -> Mist
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TataTheme(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalRippleConfiguration provides null) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Mist,
@@ -107,6 +111,7 @@ fun TataTheme(content: @Composable () -> Unit) {
         ),
         content = content,
     )
+    }
 }
 
 @Composable

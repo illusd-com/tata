@@ -50,7 +50,8 @@ export function MountainScreen({ id }: { id: string }) {
       <p className="kicker">{place.region}</p>
       <h2>{place.name}</h2>
       <p className="muted">{place.summary}</p>
-      {place.elevationM ? <p>海拔 {Math.round(place.elevationM)} 公尺</p> : null}
+      <p>{place.difficulty}{place.elevationM ? ` · 海拔 ${Math.round(place.elevationM)} 公尺` : ""}</p>
+      <Weather lat={place.lat} lng={place.lng} />
       <TrackMap pin={{ lat: place.lat, lng: place.lng }} />
       <p className="tiny">
         資料來源：<a href={place.sourceUrl}>{place.sourceTitle}</a>
@@ -62,6 +63,16 @@ export function MountainScreen({ id }: { id: string }) {
       </div>
     </div>
   );
+}
+
+function Weather({ lat, lng }: { lat: number; lng: number }) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    api<{ weather: { summary: string; temperatureC: number | null; credit: string } }>(`/api/weather?lat=${lat}&lng=${lng}`)
+      .then((res) => setText(`${res.weather.summary}${res.weather.temperatureC == null ? "" : ` ${Math.round(res.weather.temperatureC)}°C`} · ${res.weather.credit}`))
+      .catch(() => setText(""));
+  }, [lat, lng]);
+  return text ? <p className="tiny">{text}</p> : null;
 }
 
 export function PartnersScreen({ placeId }: { placeId: string }) {

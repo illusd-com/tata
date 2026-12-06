@@ -80,14 +80,15 @@ fun LoginScreen(nav: NavHostController) {
         }, colors = ButtonDefaults.buttonColors(containerColor = Sand, contentColor = Ink)) { Text("繼續使用 Google") }
         if (message.isNotBlank()) Text(message, color = Sand)
         Spacer(Modifier.height(16.dp))
-        Text("先看看山", color = Mist, modifier = Modifier.clickable { nav.navigate("mountains") })
+        Text("隱私", color = Mist, modifier = Modifier.clickable { nav.navigate("privacy") }.padding(vertical = 8.dp))
+        Text("使用條款", color = Mist, modifier = Modifier.clickable { nav.navigate("terms") })
     }
 }
 
 @Composable
 fun FeedScreen(nav: NavHostController) {
     val app = LocalContext.current.tata()
-    var tab by remember { mutableStateOf("foryou") }
+    var tab by remember { mutableStateOf("all") }
     var posts by remember { mutableStateOf(JSONArray()) }
     var anns by remember { mutableStateOf(JSONArray()) }
     var error by remember { mutableStateOf("") }
@@ -104,8 +105,8 @@ fun FeedScreen(nav: NavHostController) {
     Page {
         ScreenTitle("動態", if (tab == "following") "追蹤" else "為你")
         RowGap {
-            Text(if (tab == "foryou") "為你" else "改看為你", color = Mist, modifier = Modifier.clickable { tab = "foryou" })
-            Text(if (tab == "following") "追蹤中" else "追蹤", color = Mist, modifier = Modifier.clickable { tab = "following" })
+            Text(if (tab == "all") "全部" else "看全部", color = Mist, modifier = Modifier.clickable { tab = "all" })
+            Text(if (tab == "following") "追蹤中" else "追蹤中", color = Mist, modifier = Modifier.clickable { tab = "following" })
             Text("公告", color = Mist, modifier = Modifier.clickable { nav.navigate("announcements") })
             Text("發布", color = Sand, modifier = Modifier.clickable { nav.navigate("compose") })
         }

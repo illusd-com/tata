@@ -23,7 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.view.HapticFeedbackConstants
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,12 +57,19 @@ fun TataRoot(modifier: Modifier = Modifier) {
             }
             return@TataBackdrop
         }
+        if (token == null) {
+            NavHost(navController = nav, startDestination = "login", modifier = modifier) {
+                composable("login") { LoginScreen(nav) }
+                composable("privacy") { LegalScreen("隱私", PRIVACY) }
+                composable("terms") { LegalScreen("使用條款", TERMS) }
+            }
+            return@TataBackdrop
+        }
         NavHost(
             navController = nav,
-            startDestination = if (token == null) "login" else "feed",
+            startDestination = "feed",
             modifier = modifier,
         ) {
-            composable("login") { LoginScreen(nav) }
             composable("feed") { FeedScreen(nav) }
             composable("record") { RecordScreen(nav) }
             composable("hikes") { HikeListScreen(nav) }
@@ -115,6 +124,7 @@ private fun BottomNav(nav: NavHostController, route: String) {
                 .navGlass()
                 .padding(6.dp),
         ) {
+            val view = LocalView.current
             items.forEach { (dest, label) ->
                 val active = route == dest || route.startsWith("$dest/")
                 Text(
@@ -125,6 +135,7 @@ private fun BottomNav(nav: NavHostController, route: String) {
                         .weight(1f)
                         .then(if (active) Modifier.background(accentColor("mist"), RoundedCornerShape(20.dp)) else Modifier)
                         .clickable {
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                             nav.navigate(dest) {
                                 popUpTo("feed") { saveState = true }
                                 launchSingleTop = true

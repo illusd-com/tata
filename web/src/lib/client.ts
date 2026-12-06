@@ -25,6 +25,13 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(0, "現在沒有網路。已存下來的紀錄仍可在離線時查看。", {});
   }
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (res.status === 401 && !path.startsWith("/api/auth")) {
+    if (typeof window !== "undefined" && !["/login", "/privacy", "/terms"].includes(window.location.pathname)) {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
+      window.location.href = "/login";
+    }
+    throw new ApiError(401, String(body.error || "請先登入。"), body);
+  }
   if (!res.ok || body.ok === false) {
     throw new ApiError(res.status, String(body.error || "請求失敗"), body);
   }

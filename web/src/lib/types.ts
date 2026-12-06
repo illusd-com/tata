@@ -30,6 +30,8 @@ export type Place = {
   summary: string;
   sourceTitle: string;
   sourceUrl: string;
+  difficulty: string;
+  distanceM?: number | null;
 };
 
 export type TrackVertex = {
