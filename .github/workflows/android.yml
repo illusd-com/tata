@@ -25,7 +25,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      # GitHub-hosted runners already include the Android SDK.
+      # android-actions/setup-android@v3 fails on current images: sdkmanager no longer ships the "tools" package.
+      - name: Use the runner Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM=$(find "$SDK/cmdline-tools" -type f -name sdkmanager | head -1)
+          if [ -z "$SM" ]; then
+            echo "sdkmanager not found under $SDK"
+            exit 1
+          fi
+          yes | "$SM" --licenses >/dev/null || true
+          "$SM" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
 
