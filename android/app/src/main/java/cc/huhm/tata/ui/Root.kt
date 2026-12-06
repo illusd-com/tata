@@ -45,6 +45,8 @@ fun TataRoot(modifier: Modifier = Modifier) {
     val app = context.tata()
     val nav = rememberNavController()
     val token by app.session.token.collectAsState()
+    val onboarded by app.session.onboarded.collectAsState()
+    val scope = rememberScope()
     var ready by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         app.session.load()
@@ -55,6 +57,10 @@ fun TataRoot(modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("踏踏", color = Paper, fontFamily = FontFamily.Serif, fontSize = 52.sp)
             }
+            return@TataBackdrop
+        }
+        if (!onboarded) {
+            Onboarding { scope.launch { app.session.finishOnboarding() } }
             return@TataBackdrop
         }
         if (token == null) {
@@ -89,6 +95,7 @@ fun TataRoot(modifier: Modifier = Modifier) {
             composable("partners/{placeId}") { PartnersScreen(nav, it.arguments?.getString("placeId").orEmpty()) }
             composable("achievements") { AchievementsScreen() }
             composable("leaderboards") { LeaderboardScreen() }
+            composable("stats") { StatsScreen() }
             composable("help") { LegalScreen("說明", HELP) }
             composable("sos") { LegalScreen("安全", SOS) }
             composable("settings") { SettingsScreen(nav) }

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Onboarding, onboardingSeen } from "./onboarding";
 import { useMe } from "./state";
 
 const items = [
@@ -30,6 +31,10 @@ export function Frame({ children, nav = true }: { children: React.ReactNode; nav
   const path = usePathname();
   const { bootError, me } = useMe();
   const quiet = path === "/login" || path === "/privacy" || path === "/terms";
+  const [intro, setIntro] = useState(false);
+  useEffect(() => {
+    if (me && !onboardingSeen()) setIntro(true);
+  }, [me]);
   return (
     <>
       <main className="screen">
@@ -51,6 +56,7 @@ export function Frame({ children, nav = true }: { children: React.ReactNode; nav
         )}
         {children}
       </main>
+      {intro ? <Onboarding onDone={() => { localStorage.setItem("tata-onboarded", "1"); setIntro(false); }} /> : null}
       {nav && !quiet ? (
         <nav className="nav">
           {items.map((item) => (

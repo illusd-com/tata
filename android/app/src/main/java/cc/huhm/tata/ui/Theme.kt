@@ -16,6 +16,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,6 +89,12 @@ val Ink = Color(0xFF1C1916)
 
 val LocalHaze = staticCompositionLocalOf<HazeState> { error("haze") }
 
+private object QuietIndication : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = 0
+}
+
 private val GlassShape = RoundedCornerShape(22.dp)
 private val NavShape = RoundedCornerShape(28.dp)
 
@@ -98,7 +108,10 @@ fun accentColor(name: String): Color = when (name) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TataTheme(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+    CompositionLocalProvider(
+        LocalRippleConfiguration provides null,
+        LocalIndication provides QuietIndication,
+    ) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Mist,

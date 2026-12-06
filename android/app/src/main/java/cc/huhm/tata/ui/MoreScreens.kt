@@ -163,6 +163,7 @@ fun SettingsScreen(nav: NavHostController) {
             }
         }, colors = ButtonDefaults.buttonColors(containerColor = Sand, contentColor = Ink)) { Text("儲存") }
         if (message.isNotBlank()) Text(message, color = Paper)
+        Text("統計", color = Mist, modifier = Modifier.clickable { nav.navigate("stats") })
         Text("排行榜", color = Mist, modifier = Modifier.clickable { nav.navigate("leaderboards") })
         Text("說明", color = Mist, modifier = Modifier.clickable { nav.navigate("help") })
         Text("安全", color = Mist, modifier = Modifier.clickable { nav.navigate("sos") })

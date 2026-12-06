@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -186,7 +187,18 @@ fun HikeDetailScreen(nav: NavHostController, id: String) {
     val app = context.tata()
     var hike by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf("") }
+    var playing by remember { mutableStateOf(false) }
+    var index by remember { mutableIntStateOf(0) }
+    var mapNote by remember { mutableStateOf("") }
     val cache = remember(id) { java.io.File(context.filesDir, "hike-$id.json") }
+    val flat = hike?.let { segmentsOf(it).flatten() } ?: emptyList()
+    LaunchedEffect(playing, flat.size) {
+        if (!playing || flat.size < 2) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(70)
+            index = (index + 1) % flat.size
+        }
+    }
     LaunchedEffect(id) {
         try {
             val loaded = app.api.get("/api/hikes/$id").getJSONObject("hike")
@@ -208,7 +220,19 @@ fun HikeDetailScreen(nav: NavHostController, id: String) {
         val steps = if (item.isNull("steps")) "—" else item.optInt("steps").toString()
         Text(if (item.optBoolean("stepsEstimated")) "步數 $steps（估算）" else "步數 $steps", color = Paper.copy(0.75f))
         Spacer(Modifier.height(8.dp))
-        TrackMap(segments = segmentsOf(item))
+        val points = segmentsOf(item)
+        TrackMap(segments = points, pin = if (playing) flat.getOrNull(index) else null)
+        RowGap {
+            Button(onClick = { index = 0; playing = !playing }, colors = ButtonDefaults.buttonColors(containerColor = Sand, contentColor = Ink)) {
+                Text(if (playing) "暫停重播" else "重播路線")
+            }
+            Button(onClick = {
+                val start = flat.firstOrNull() ?: return@Button
+                mapNote = "正在下載附近圖磚…"
+                downloadMapArea(context, start.first, start.second) { mapNote = it }
+            }) { Text("下載這附近的地圖") }
+        }
+        if (mapNote.isNotBlank()) Text(mapNote, color = Paper.copy(0.75f))
         Spacer(Modifier.height(12.dp))
         Glass(Modifier.fillMaxWidth()) {
             Text("分享給信任的朋友", color = Paper)

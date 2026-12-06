@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, cacheHikes, cachedHikes, formatDuration, formatMeters, formatWhen, idbGet, idbSet } from "@/lib/client";
+import { cacheMapArea } from "@/lib/map-offline";
 import type { HikeDetail, HikeSummary } from "@/lib/types";
 import { TrackMap } from "./map-view";
 import { useMe } from "./state";
@@ -314,6 +315,9 @@ export function HikeDetailScreen({ id }: { id: string }) {
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const [cacheNote, setCacheNote] = useState("");
   async function load() {
     try {
       const res = await api<{ hike: HikeDetail }>(`/api/hikes/${id}`);
@@ -332,8 +336,16 @@ export function HikeDetailScreen({ id }: { id: string }) {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-  if (error) return <p className="error">{error}</p>;
-  if (!hike) return <p className="muted">讀取紀錄…</p>;
+  const points = hike?.segments.flat() ?? [];
+  useEffect(() => {
+    if (!playing || points.length < 2) return;
+    const timer = window.setInterval(() => {
+      setCursor((value) => (value + 1) % points.length);
+    }, 70);
+    return () => window.clearInterval(timer);
+  }, [playing, points.length]);
+  if (error && !hike) return <p className="error">{error}</p>;
+  if (!hike) return <div className="skeleton" />;
   return (
     <div className="stack">
       {offline ? <p className="banner">這是離線保存的版本。</p> : null}
@@ -346,7 +358,27 @@ export function HikeDetailScreen({ id }: { id: string }) {
         <div className="stat"><b>{Math.round(hike.elevationGainM)}</b><span>爬升 公尺</span></div>
         <div className="stat"><b>{hike.steps ?? "—"}</b><span>{hike.stepsEstimated ? "步數（估算）" : "步數"}</span></div>
       </div>
-      <TrackMap segments={hike.segments} />
+      <TrackMap segments={hike.segments} pin={playing && points[cursor] ? points[cursor] : null} />
+      <div className="row">
+        <button className="btn sand" type="button" onClick={() => { setCursor(0); setPlaying((value) => !value); }}>
+          {playing ? "暫停重播" : "重播路線"}
+        </button>
+        <button
+          className="btn"
+          type="button"
+          onClick={() => {
+            const point = points[0];
+            if (!point) return;
+            setCacheNote("正在下載附近圖磚…");
+            cacheMapArea(point.lat, point.lng, (done, total) => setCacheNote(`地圖 ${done}/${total}`))
+              .then((count) => setCacheNote(`已留下 ${count} 張圖磚，離線時仍可看這附近。`))
+              .catch((err) => setCacheNote(err instanceof Error ? err.message : "下載失敗"));
+          }}
+        >
+          下載這附近的地圖
+        </button>
+      </div>
+      {cacheNote ? <p className="tiny">{cacheNote}</p> : null}
       <div className="glass pad stack">
         <strong>分享給信任的朋友</strong>
         <p className="muted">預設只有你看得到。打開連結後，朋友看得到路線，但住家半徑內的點會被拿掉。</p>

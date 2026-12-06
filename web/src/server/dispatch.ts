@@ -34,7 +34,7 @@ export async function dispatch(req: Request, path: string[]): Promise<Response> 
   const url = new URL(req.url);
   if (route(method, path, "GET", "health")) {
     await ensureReady();
-    return json({ ok: true, service: "tata", schema: "ready" });
+    return json({ ok: true, service: "tata", schema: "ready", version: "1.1.0" });
   }
 
   if (route(method, path, "GET", "auth/google")) return startGoogle(req);
@@ -1666,27 +1666,35 @@ async function myStats(req: Request) {
      from hikes where user_id = ? and status = 'completed' and clean = 1 order by started_at`,
     [s(user.id)],
   );
-  const weeks = new Map<string, { label: string; distance: number; elevation: number; steps: number; hikes: number }>();
-  const days = new Map<string, number>();
+  const weeks = new Map<string, StatBucket>();
+  const months = new Map<string, StatBucket>();
+  const days = new Map<string, StatBucket>();
   for (const row of rows) {
     const scored = scoreHike(row);
     if (!scored) continue;
     const date = new Date(s(row.started_at));
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(date);
-    days.set(day, (days.get(day) ?? 0) + 1);
-    const week = weekLabel(date);
-    const bucket = weeks.get(week) ?? { label: week, distance: 0, elevation: 0, steps: 0, hikes: 0 };
-    bucket.distance += scored.distance;
-    bucket.elevation += scored.elevation;
-    bucket.steps += scored.steps;
-    bucket.hikes += 1;
-    weeks.set(week, bucket);
+    addBucket(days, day, scored);
+    addBucket(weeks, weekLabel(date), scored);
+    addBucket(months, day.slice(0, 7), scored);
   }
   return json({
     ok: true,
-    weeks: [...weeks.values()].slice(-8),
-    days: [...days.entries()].map(([date, count]) => ({ date, count })),
+    weeks: [...weeks.values()].slice(-12),
+    months: [...months.values()].slice(-12),
+    days: [...days.values()].map((bucket) => ({ date: bucket.label, ...bucket })),
   });
+}
+
+type StatBucket = { label: string; distance: number; elevation: number; steps: number; hikes: number };
+
+function addBucket(map: Map<string, StatBucket>, label: string, scored: { distance: number; elevation: number; steps: number }) {
+  const bucket = map.get(label) ?? { label, distance: 0, elevation: 0, steps: 0, hikes: 0 };
+  bucket.distance += scored.distance;
+  bucket.elevation += scored.elevation;
+  bucket.steps += scored.steps;
+  bucket.hikes += 1;
+  map.set(label, bucket);
 }
 
 function weekLabel(date: Date): string {

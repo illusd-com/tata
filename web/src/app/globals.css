@@ -22,7 +22,9 @@
 :root[data-accent="paper"] { --accent: #faf6eb; }
 :root[data-accent="mist"] { --accent: #a5bdc9; }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*:focus { outline: none; }
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 html, body { margin: 0; padding: 0; min-height: 100%; }
 body {
   font-family: var(--font-sans);
@@ -54,6 +56,33 @@ a { color: inherit; text-decoration-thickness: 1px; }
   animation: shimmer 1.2s ease-in-out infinite;
 }
 @keyframes shimmer { to { background-position: -200% 0; } }
+.onboard {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: end center;
+  padding: 24px 18px calc(28px + env(safe-area-inset-bottom));
+  background: rgba(20, 16, 12, 0.28);
+}
+.onboard article { width: min(560px, 100%); animation: rise 0.6s linear(0, 0.05 10%, 1.06 55%, 1) both; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 160px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.bar {
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, var(--sand), var(--mist));
+  transform-origin: bottom;
+  animation: grow 0.7s linear(0, 0.08 12%, 1.05 60%, 1) both;
+}
+@keyframes grow { from { transform: scaleY(0.08); } to { transform: scaleY(1); } }
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.heat i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: rgba(165, 189, 201, 0.12);
+}
 .pill {
   position: sticky;
   top: 12px;

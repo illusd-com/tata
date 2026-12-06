@@ -74,6 +74,7 @@ export function SettingsScreen() {
         <p className="tiny">用瀏覽器的「加入主畫面」可以安裝踏踏。安裝後，沒網路也能打開你存過的紀錄。</p>
       )}
       <div className="row">
+        <Link href="/stats">統計</Link>
         <Link href="/help">說明</Link>
         <Link href="/sos">安全</Link>
         <Link href="/leaderboards">排行榜</Link>

@@ -1,4 +1,5 @@
-const CACHE = "tata-shell-v1";
+const CACHE = "tata-shell-v2";
+const TILES = "tata-tiles";
 const SHELL = [
   "/",
   "/feed",
@@ -28,7 +29,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== TILES).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -37,6 +38,10 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.hostname === "tiles.openfreemap.org") {
+    event.respondWith(cacheFirst(req, TILES));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/hikes")) {
     event.respondWith(networkFirst(req));
@@ -60,6 +65,15 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
+async function cacheFirst(req, name) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) await cache.put(req, res.clone());
+  return res;
+}
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
