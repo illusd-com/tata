@@ -55,7 +55,13 @@ jobs:
           TATA_KEYSTORE_PASSWORD: ${{ secrets.TATA_KEYSTORE_PASSWORD }}
           TATA_KEY_ALIAS: ${{ secrets.TATA_KEY_ALIAS }}
           TATA_KEY_PASSWORD: ${{ secrets.TATA_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --stacktrace
+          TATA_GOOGLE_WEB_CLIENT_ID: ${{ vars.TATA_GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          if [ -z "$TATA_GOOGLE_WEB_CLIENT_ID" ]; then
+            echo "Repo variable TATA_GOOGLE_WEB_CLIENT_ID is empty, so the release APK would have no Google sign-in."
+            exit 1
+          fi
+          ./gradlew :app:assembleRelease --stacktrace -PGOOGLE_WEB_CLIENT_ID="$TATA_GOOGLE_WEB_CLIENT_ID"
 
       - name: Build debug APK
         if: steps.keystore.outputs.present != 'true'

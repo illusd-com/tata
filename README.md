@@ -52,6 +52,8 @@ Google 重新導向網址要允許：
 | `GOOGLE_WEB_CLIENT_ID` | 網頁用戶端 ID，給 Credential Manager 的 server client id。空白時登入頁會說明怎麼填 |
 | `API_BASE_URL` | API 位址，預設 `https://tata.huhm.cc` |
 
+發行 workflow 會把 repo variable `TATA_GOOGLE_WEB_CLIENT_ID` 傳成 Gradle 屬性 `-PGOOGLE_WEB_CLIENT_ID`。這是公開的網頁用戶端 ID，不是密鑰。
+
 簽章用 GitHub Actions secrets，不要寫進專案：`TATA_KEYSTORE_B64`、`TATA_KEYSTORE_PASSWORD`、`TATA_KEY_ALIAS`、`TATA_KEY_PASSWORD`。沒有 secrets 時 workflow 改編 debug APK。
 
 `applicationId` 是 `cc.huhm.tata`，`minSdk` 26。ABI 是 `arm64-v8a`、`armeabi-v7a`、`x86_64`，原生函式庫壓縮進 APK。
