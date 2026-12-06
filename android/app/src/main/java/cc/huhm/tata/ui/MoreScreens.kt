@@ -163,6 +163,9 @@ fun SettingsScreen(nav: NavHostController) {
             }
         }, colors = ButtonDefaults.buttonColors(containerColor = Sand, contentColor = Ink)) { Text("儲存") }
         if (message.isNotBlank()) Text(message, color = Paper)
+        Text("排行榜", color = Mist, modifier = Modifier.clickable { nav.navigate("leaderboards") })
+        Text("說明", color = Mist, modifier = Modifier.clickable { nav.navigate("help") })
+        Text("安全", color = Mist, modifier = Modifier.clickable { nav.navigate("sos") })
         Text("成就", color = Mist, modifier = Modifier.clickable { nav.navigate("achievements") })
         Text("公告", color = Mist, modifier = Modifier.clickable { nav.navigate("announcements") })
         Text("隱私", color = Mist, modifier = Modifier.clickable { nav.navigate("privacy") })
@@ -204,6 +207,49 @@ fun AchievementsScreen() {
                 Text(badge.optString("detail"), color = Paper.copy(0.75f))
             }
         }
+    }
+}
+
+@Composable
+fun LeaderboardScreen() {
+    val app = LocalContext.current.tata()
+    var period by remember { mutableStateOf("week") }
+    var metric by remember { mutableStateOf("distance") }
+    var scopeName by remember { mutableStateOf("global") }
+    var rows by remember { mutableStateOf(org.json.JSONArray()) }
+    LaunchedEffect(period, metric, scopeName) {
+        rows = runCatching {
+            app.api.get("/api/leaderboards?period=$period&metric=$metric&scope=$scopeName").optJSONArray("rows")
+        }.getOrNull() ?: org.json.JSONArray()
+    }
+    Page {
+        ScreenTitle("排行榜", "乾淨紀錄")
+        RowGap {
+            Text(if (period == "week") "本週" else "改看本週", color = Mist, modifier = Modifier.clickable { period = "week" })
+            Text(if (period == "month") "本月" else "本月", color = Mist, modifier = Modifier.clickable { period = "month" })
+            Text(if (period == "all") "全部" else "全部時間", color = Mist, modifier = Modifier.clickable { period = "all" })
+        }
+        RowGap {
+            Text("距離", color = if (metric == "distance") Sand else Paper, modifier = Modifier.clickable { metric = "distance" })
+            Text("爬升", color = if (metric == "elevation") Sand else Paper, modifier = Modifier.clickable { metric = "elevation" })
+            Text("步數", color = if (metric == "steps") Sand else Paper, modifier = Modifier.clickable { metric = "steps" })
+            Text("次數", color = if (metric == "hikes") Sand else Paper, modifier = Modifier.clickable { metric = "hikes" })
+        }
+        RowGap {
+            Text("所有人", color = if (scopeName == "global") Sand else Paper, modifier = Modifier.clickable { scopeName = "global" })
+            Text("朋友", color = if (scopeName == "friends") Sand else Paper, modifier = Modifier.clickable { scopeName = "friends" })
+        }
+        rows.objects().forEach { row ->
+            val user = row.optJSONObject("user")
+            val value = when (metric) {
+                "elevation" -> "${row.optDouble("elevation").toInt()} 公尺"
+                "steps" -> "${row.optInt("steps")} 步"
+                "hikes" -> "${row.optInt("hikes")} 筆"
+                else -> formatMeters(row.optDouble("distance"))
+            }
+            Text("${row.optInt("rank")}. ${user?.optString("name")} · $value", color = if (row.optBoolean("mine")) Sand else Paper)
+        }
+        if (rows.length() == 0) Text("這個榜還沒有合格的紀錄。", color = Paper.copy(0.7f))
     }
 }
 
@@ -259,6 +305,10 @@ fun LegalScreen(title: String, body: String) {
         Text(body, color = Paper.copy(0.9f))
     }
 }
+
+const val HELP = "發文時，踏踏會從文字或照片裡的拍攝位置找出地點，再看你自己的紀錄有沒有在大約 500 公尺內經過。紀錄要夠長，而且不能有模擬定位、不合理的速度或被改過的時間。如果還不能標成實地，可以勾「單純發布風景」。那則貼文只做基本內容檢查，會標成風景，不代表你去過那裡。紀錄預設只有你看得到。分享連結會拿掉住家半徑裡的點。排行榜只算通過檢查的紀錄。要看動態、山岳和自己的路線，都要先用 Google 登入。"
+
+const val SOS = "緊急報案打 112。救護打 119。手機沒有訊號時，先移到開闊處再試。把進行中的紀錄分享給信任的朋友。連結會更新路線，住家附近的點不會露出去。"
 
 const val PRIVACY = "帳號只透過 Google 登入建立。我們保存你的名字、信箱、大頭貼網址，以及你自己填的簡介。\n\n爬山紀錄預設只有你看得到。你主動打開分享連結時，受信任的朋友才看得到那一條路線。若你設定了住家位置，分享出去的軌跡會拿掉住家半徑內的點。住家座標不會出現在個人頁或動態裡。\n\n照片會在你的裝置上先讀取拍攝座標與時間，接著重新壓縮並去掉 EXIF，再上傳。影片一律不接受。貼文裡不會附上照片的原始座標。\n\n「實地」徽章只用你自己的紀錄來判斷有沒有經過那個地點。模擬定位、不合理的速度或時間會讓這筆紀錄不能用來領徽章。\n\n找山友只會顯示「近期在這個山域有紀錄」，不會提供即時位置。\n\n你可以在設定裡刪除帳號。刪除後，紀錄、貼文、照片與登入階段會一併移除。"
 

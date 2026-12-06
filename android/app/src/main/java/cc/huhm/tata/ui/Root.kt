@@ -88,6 +88,9 @@ fun TataRoot(modifier: Modifier = Modifier) {
             composable("partners") { PartnersScreen(nav, "") }
             composable("partners/{placeId}") { PartnersScreen(nav, it.arguments?.getString("placeId").orEmpty()) }
             composable("achievements") { AchievementsScreen() }
+            composable("leaderboards") { LeaderboardScreen() }
+            composable("help") { LegalScreen("說明", HELP) }
+            composable("sos") { LegalScreen("安全", SOS) }
             composable("settings") { SettingsScreen(nav) }
             composable("privacy") { LegalScreen("隱私", PRIVACY) }
             composable("terms") { LegalScreen("使用條款", TERMS) }
