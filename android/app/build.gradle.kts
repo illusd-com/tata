@@ -10,13 +10,13 @@ fun prop(name: String, default: String = ""): String {
 }
 
 val keystoreFile = rootProject.file("keystore.jks")
-val storePassword = System.getenv("TATA_KEYSTORE_PASSWORD")
-val keyAliasEnv = System.getenv("TATA_KEY_ALIAS")
-val keyPassword = System.getenv("TATA_KEY_PASSWORD")
+val releaseStorePassword = System.getenv("TATA_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("TATA_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("TATA_KEY_PASSWORD")
 val canSign = keystoreFile.exists() &&
-    !storePassword.isNullOrBlank() &&
-    !keyAliasEnv.isNullOrBlank() &&
-    !keyPassword.isNullOrBlank()
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "cc.huhm.tata"
@@ -39,9 +39,9 @@ android {
         if (canSign) {
             create("release") {
                 storeFile = keystoreFile
-                storePassword = storePassword
-                keyAlias = keyAliasEnv
-                keyPassword = keyPassword
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
